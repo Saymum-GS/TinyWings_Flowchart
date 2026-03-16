@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TinyWings — Application Flowchart</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#08080F;
+  font-family:'DM Sans',sans-serif;
+  color:#E8ECF4;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── BACKGROUND TEXTURE ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(198,40,40,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(41,121,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,255,255,0.01) 0%, transparent 100%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ── LAYOUT ── */
+.page{
+  position:relative;z-index:1;
+  max-width:1400px;margin:0 auto;
+  padding:48px 40px 80px;
+}
+
+/* ── HEADER ── */
+.header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:48px;
+  padding-bottom:28px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.header-left{}
+.header-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(198,40,40,0.12);border:1px solid rgba(198,40,40,0.3);
+  color:#EF5350;font-size:11px;font-weight:600;letter-spacing:1.5px;
+  padding:5px 12px;border-radius:20px;margin-bottom:14px;
+}
+.header-title{
+  font-size:38px;font-weight:700;letter-spacing:-1px;
+  line-height:1.1;
+  background:linear-gradient(135deg,#E8ECF4 0%,#E53935 50%,#2979FF 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.header-subtitle{
+  font-size:15px;color:#5A6080;margin-top:8px;font-weight:400;
+}
+.header-right{
+  text-align:right;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:16px;padding:16px 20px;
+  min-width:260px;
+}
+.header-right .label{font-size:10px;color:#5A6080;letter-spacing:1.5px;font-weight:600;margin-bottom:8px;}
+.header-right .name{font-size:14px;font-weight:700;color:#E8ECF4;}
+.header-right .meta{font-size:11px;color:#5A6080;margin-top:3px;font-family:'DM Mono',monospace;}
+
+/* ── LEGEND ── */
+.legend{
+  display:flex;gap:20px;flex-wrap:wrap;
+  margin-bottom:40px;
+  padding:16px 20px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:14px;
+}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#8090B0;}
+.legend-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0;}
+
+/* ── SECTION TITLE ── */
+.section-label{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  color:#5A6080;margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-label::after{
+  content:'';flex:1;height:1px;background:rgba(255,255,255,0.05);
+}
+
+/* ── FLOW CANVAS ── */
+.flow-grid{
+  display:flex;flex-direction:column;gap:48px;
+}
+.flow-row{
+  display:grid;gap:24px;
+}
+.flow-row.cols-5{ grid-template-columns:repeat(5,1fr); }
+.flow-row.cols-4{ grid-template-columns:repeat(4,1fr); }
+.flow-row.cols-3{ grid-template-columns:repeat(3,1fr); }
+.flow-row.cols-2{ grid-template-columns:1fr 1fr; }
+.flow-row.cols-full{ grid-template-columns:1fr; }
+
+/* ── NODES ── */
+.node{
+  position:relative;
+  border-radius:14px;
+  padding:14px 16px;
+  display:flex;flex-direction:column;gap:5px;
+  border:1px solid rgba(255,255,255,0.07);
+  transition:transform 0.2s,box-shadow 0.2s;
+  cursor:default;
+}
+.node:hover{transform:translateY(-2px);}
+.node-icon{font-size:18px;margin-bottom:2px;}
+.node-title{font-size:13px;font-weight:700;line-height:1.3;}
+.node-sub{font-size:10px;font-weight:400;opacity:0.6;line-height:1.4;}
+
+/* Node types */
+.node-start{
+  background:linear-gradient(135deg,#C62828,#E53935);
+  border-color:rgba(229,57,53,0.4);
+  box-shadow:0 4px 20px rgba(198,40,40,0.3);
+}
+.node-end{
+  background:linear-gradient(135deg,#0D1B3E,#1565C0);
+  border-color:rgba(41,121,255,0.3);
+  box-shadow:0 4px 20px rgba(21,101,192,0.25);
+}
+.node-process{
+  background:#1C1C2E;
+  border-color:rgba(255,255,255,0.08);
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.node-decision{
+  background:linear-gradient(135deg,#1A0828,#2D0D40);
+  border-color:rgba(171,71,188,0.35);
+  box-shadow:0 4px 16px rgba(106,27,154,0.2);
+}
+.node-data{
+  background:linear-gradient(135deg,#0D1B3E,#102040);
+  border-color:rgba(41,121,255,0.25);
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.node-success{
+  background:linear-gradient(135deg,#0D2D1A,#103020);
+  border-color:rgba(46,125,50,0.3);
+  box-shadow:0 2px 12px rgba(0,0,0,0.3);
+}
+.node-warn{
+  background:linear-gradient(135deg,#2D1A00,#3D2500);
+  border-color:rgba(255,109,0,0.3);
+}
+.node-system{
+  background:linear-gradient(135deg,#0D0D1A,#161626);
+  border-color:rgba(255,255,255,0.06);
+  border-style:dashed;
+}
+
+/* ── CONNECTOR ARROWS (CSS between nodes) ── */
+.connector{
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#2A2A40;
+  padding:4px;
+}
+.arrow-right{color:#2A2A40;font-size:20px;}
+.arrow-down{
+  display:flex;justify-content:center;
+  color:#2A2A40;font-size:20px;margin:-12px 0;
+  position:relative;z-index:1;
+}
+.arrow-down::before{content:'↓';}
+
+/* ── FLOW SECTION BLOCKS ── */
+.flow-section{
+  background:rgba(255,255,255,0.015);
+  border:1px solid rgba(255,255,255,0.04);
+  border-radius:20px;
+  padding:28px 24px;
+}
+.flow-section-title{
+  font-size:12px;font-weight:700;letter-spacing:1.5px;
+  margin-bottom:24px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-pill{
+  padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;
+}
+
+/* ── SVG FLOWCHART ── */
+.chart-wrap{
+  width:100%;
+  overflow-x:auto;
+}
+.chart-wrap svg{
+  min-width:1100px;
+  width:100%;
+  height:auto;
+}
+
+/* ── PRINT STYLES ── */
+@media print{
+  body{background:white;color:#000;}
+  .page{padding:20px;}
+  .no-print{display:none;}
+}
+
+/* ── PRINT BUTTON ── */
+.print-btn{
+  position:fixed;bottom:24px;right:24px;z-index:100;
+  background:linear-gradient(135deg,#C62828,#E53935);
+  color:white;border:none;cursor:pointer;
+  padding:12px 22px;border-radius:30px;
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;
+  box-shadow:0 4px 20px rgba(198,40,40,0.4);
+  display:flex;align-items:center;gap:8px;
+  transition:all 0.2s;
+}
+.print-btn:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(198,40,40,0.5);}
+
+/* stagger animation */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.flow-section{animation:fadeUp 0.5s ease both;}
+.flow-section:nth-child(1){animation-delay:0.05s;}
+.flow-section:nth-child(2){animation-delay:0.10s;}
+.flow-section:nth-child(3){animation-delay:0.15s;}
+.flow-section:nth-child(4){animation-delay:0.20s;}
+.flow-section:nth-child(5){animation-delay:0.25s;}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-badge">🐦 TINYWINGS · APPLICATION FLOWCHART</div>
+      <div class="header-title">System Flow Diagram</div>
+      <div class="header-subtitle">A Nest of Care Until They Can Fly — Complete Application Architecture</div>
+    </div>
+    <div class="header-right">
+      <div class="label">PROJECT OWNER</div>
+      <div class="name">Md. Golam Sharoar Saymum</div>
+      <div class="meta">ID: 0242220005101780</div>
+      <div class="meta">Section 63_L2 · Dept. CSE</div>
+      <div class="meta">Daffodil International University</div>
+      <div class="meta" style="color:#E53935;margin-top:6px;">storm.mgss@gmail.com</div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#C62828,#E53935);"></div>Start / Entry Point</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1C1C2E;border:1px solid rgba(255,255,255,0.15);"></div>Process / Screen</div>
+    <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#1A0828,#4527A0);"></div>Decision / Condition</div>
+    <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#0D1B3E,#1565C0);"></div>Data / Storage</div>
+    <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#0D2D1A,#1B5E20);"></div>Success / Completion</div>
+    <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#2D1A00,#E65100);border:1px solid rgba(255,109,0,0.3);"></div>Error / Rejection</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0D0D1A;border:1px dashed rgba(255,255,255,0.2);"></div>System / Background Service</div>
+  </div>
+
+  <!-- MAIN SVG FLOWCHART -->
+  <div class="chart-wrap">
+    <svg viewBox="0 0 1300 3200" xmlns="http://www.w3.org/2000/svg" font-family="'DM Sans',sans-serif">
+      <defs>
+        <!-- Arrow markers -->
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 Z" fill="#3A3A5A"/>
+        </marker>
+        <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 Z" fill="#E53935"/>
+        </marker>
+        <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 Z" fill="#2979FF"/>
+        </marker>
+        <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 Z" fill="#43A047"/>
+        </marker>
+        <marker id="arr-orange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 Z" fill="#FF6D00"/>
+        </marker>
+        <!-- Gradients -->
+        <linearGradient id="g-red" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#C62828"/><stop offset="100%" stop-color="#E53935"/>
+        </linearGradient>
+        <linearGradient id="g-blue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0D1B3E"/><stop offset="100%" stop-color="#1565C0"/>
+        </linearGradient>
+        <linearGradient id="g-purple" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1A0828"/><stop offset="100%" stop-color="#4527A0"/>
+        </linearGradient>
+        <linearGradient id="g-green" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0D2D1A"/><stop offset="100%" stop-color="#1B5E20"/>
+        </linearGradient>
+        <linearGradient id="g-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0D0D1A"/><stop offset="100%" stop-color="#1C1C2E"/>
+        </linearGradient>
+        <linearGradient id="g-orange" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#2D1A00"/><stop offset="100%" stop-color="#3D2500"/>
+        </linearGradient>
+        <!-- Drop shadows -->
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(0,0,0,0.5)"/>
+        </filter>
+        <filter id="glow-red">
+          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="rgba(229,57,53,0.5)"/>
+        </filter>
+        <filter id="glow-blue">
+          <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="rgba(41,121,255,0.4)"/>
+        </filter>
+      </defs>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 1: USER AUTHENTICATION               -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <!-- Section header -->
+      <rect x="20" y="20" width="1260" height="44" rx="10" fill="rgba(198,40,40,0.08)" stroke="rgba(198,40,40,0.2)" stroke-width="1"/>
+      <text x="40" y="47" fill="#E53935" font-size="12" font-weight="700" letter-spacing="2">FLOW 1 · USER AUTHENTICATION &amp; ONBOARDING</text>
+
+      <!-- SPLASH -->
+      <g filter="url(#glow-red)">
+        <rect x="50" y="90" width="160" height="72" rx="14" fill="url(#g-red)"/>
+      </g>
+      <text x="130" y="118" text-anchor="middle" fill="white" font-size="18">🐦</text>
+      <text x="130" y="138" text-anchor="middle" fill="white" font-size="13" font-weight="700">Splash Screen</text>
+      <text x="130" y="153" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Auto 3s → Onboarding</text>
+
+      <!-- Arrow right -->
+      <line x1="210" y1="126" x2="270" y2="126" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ONBOARDING -->
+      <rect x="270" y="90" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="350" y="118" text-anchor="middle" fill="#E8ECF4" font-size="18">📖</text>
+      <text x="350" y="138" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Onboarding</text>
+      <text x="350" y="153" text-anchor="middle" fill="#6070A0" font-size="10">3 slides · Skip option</text>
+
+      <!-- Arrow right -->
+      <line x1="430" y1="126" x2="490" y2="126" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- DECISION: New User? -->
+      <rect x="490" y="90" width="160" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="570" y="118" text-anchor="middle" fill="white" font-size="18">🔀</text>
+      <text x="570" y="138" text-anchor="middle" fill="white" font-size="13" font-weight="700">New User?</text>
+      <text x="570" y="153" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Decision branch</text>
+
+      <!-- Branch YES → Sign Up -->
+      <line x1="570" y1="162" x2="570" y2="210" stroke="#AB47BC" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+      <text x="576" y="192" fill="#AB47BC" font-size="10" font-weight="600">YES</text>
+
+      <!-- Branch NO → Login -->
+      <line x1="650" y1="126" x2="710" y2="126" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="672" y="120" fill="#6070A0" font-size="10" font-weight="600">NO</text>
+
+      <!-- SIGN UP -->
+      <rect x="490" y="210" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="570" y="238" text-anchor="middle" fill="#E8ECF4" font-size="18">📝</text>
+      <text x="570" y="258" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Sign Up</text>
+      <text x="570" y="273" text-anchor="middle" fill="#6070A0" font-size="10">Name · Phone · Role</text>
+
+      <!-- Arrow: Sign Up → OTP -->
+      <line x1="570" y1="282" x2="570" y2="330" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- OTP VERIFY -->
+      <rect x="490" y="330" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="570" y="358" text-anchor="middle" fill="#E8ECF4" font-size="18">📱</text>
+      <text x="570" y="378" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">OTP Verify</text>
+      <text x="570" y="393" text-anchor="middle" fill="#6070A0" font-size="10">6-digit SMS code</text>
+
+      <!-- OTP Decision -->
+      <line x1="650" y1="366" x2="710" y2="246" stroke="#3A3A5A" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr)"/>
+      <text x="676" y="310" fill="#6070A0" font-size="9">Valid OTP</text>
+
+      <!-- LOGIN -->
+      <rect x="710" y="90" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="790" y="118" text-anchor="middle" fill="#E8ECF4" font-size="18">🔐</text>
+      <text x="790" y="138" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Login</text>
+      <text x="790" y="153" text-anchor="middle" fill="#6070A0" font-size="10">Phone + Password</text>
+
+      <!-- Login Decision -->
+      <line x1="870" y1="126" x2="930" y2="126" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- AUTH DECISION -->
+      <rect x="930" y="90" width="160" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="1010" y="118" text-anchor="middle" fill="white" font-size="18">🛡️</text>
+      <text x="1010" y="138" text-anchor="middle" fill="white" font-size="13" font-weight="700">Credentials Valid?</text>
+      <text x="1010" y="153" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Auth check</text>
+
+      <!-- Auth YES → Home -->
+      <line x1="1090" y1="126" x2="1150" y2="126" stroke="#43A047" stroke-width="1.5" marker-end="url(#arr-green)"/>
+      <text x="1105" y="120" fill="#43A047" font-size="10" font-weight="600">YES</text>
+
+      <!-- Auth NO → Error -->
+      <line x1="1010" y1="162" x2="1010" y2="210" stroke="#E53935" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="1016" y="192" fill="#E53935" font-size="10" font-weight="600">NO</text>
+
+      <!-- ERROR state -->
+      <rect x="930" y="210" width="160" height="60" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="1010" y="237" text-anchor="middle" fill="white" font-size="13" font-weight="700">Auth Error</text>
+      <text x="1010" y="255" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Retry prompt shown</text>
+
+      <!-- HOME (Auth) -->
+      <g filter="url(#glow-blue)">
+        <rect x="1150" y="90" width="120" height="72" rx="14" fill="url(#g-blue)"/>
+      </g>
+      <text x="1210" y="118" text-anchor="middle" fill="white" font-size="18">🏠</text>
+      <text x="1210" y="138" text-anchor="middle" fill="white" font-size="13" font-weight="700">Home Feed</text>
+      <text x="1210" y="153" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Main Dashboard</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 2: DONATION FLOW                      -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="440" width="1260" height="44" rx="10" fill="rgba(229,57,53,0.06)" stroke="rgba(229,57,53,0.15)" stroke-width="1"/>
+      <text x="40" y="467" fill="#EF5350" font-size="12" font-weight="700" letter-spacing="2">FLOW 2 · DONATION FLOW — COMPLETE GIVING JOURNEY</text>
+
+      <!-- HOME → DISCOVER -->
+      <rect x="50" y="510" width="150" height="72" rx="14" fill="url(#g-blue)" stroke="rgba(41,121,255,0.3)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="125" y="538" text-anchor="middle" fill="white" font-size="18">🏠</text>
+      <text x="125" y="558" text-anchor="middle" fill="white" font-size="13" font-weight="700">Home</text>
+      <text x="125" y="573" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Browse urgent needs</text>
+
+      <line x1="200" y1="546" x2="255" y2="546" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="255" y="510" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="330" y="538" text-anchor="middle" fill="#E8ECF4" font-size="18">🔍</text>
+      <text x="330" y="558" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Discover</text>
+      <text x="330" y="573" text-anchor="middle" fill="#6070A0" font-size="10">Filter · Search · Browse</text>
+
+      <line x1="405" y1="546" x2="460" y2="546" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="460" y="510" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="535" y="538" text-anchor="middle" fill="#E8ECF4" font-size="18">🏡</text>
+      <text x="535" y="558" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Orphanage Profile</text>
+      <text x="535" y="573" text-anchor="middle" fill="#6070A0" font-size="10">Verified · Stats · Needs</text>
+
+      <line x1="610" y1="546" x2="665" y2="546" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="665" y="510" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="740" y="538" text-anchor="middle" fill="#E8ECF4" font-size="18">📋</text>
+      <text x="740" y="558" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Need Detail</text>
+      <text x="740" y="573" text-anchor="middle" fill="#6070A0" font-size="10">Cost · Progress · Goal</text>
+
+      <line x1="815" y1="546" x2="870" y2="546" stroke="#E53935" stroke-width="2" marker-end="url(#arr-red)"/>
+
+      <!-- DONATE STEPS - highlighted path -->
+      <rect x="870" y="510" width="150" height="72" rx="14" fill="url(#g-red)" stroke="rgba(229,57,53,0.4)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="945" y="538" text-anchor="middle" fill="white" font-size="18">💝</text>
+      <text x="945" y="558" text-anchor="middle" fill="white" font-size="13" font-weight="700">Select Amount</text>
+      <text x="945" y="573" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">৳200 · ৳500 · ৳1,200 · ৳5,000</text>
+
+      <line x1="1020" y1="546" x2="1075" y2="546" stroke="#E53935" stroke-width="2" marker-end="url(#arr-red)"/>
+
+      <rect x="1075" y="510" width="150" height="72" rx="14" fill="url(#g-red)" stroke="rgba(229,57,53,0.4)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="1150" y="538" text-anchor="middle" fill="white" font-size="18">💳</text>
+      <text x="1150" y="558" text-anchor="middle" fill="white" font-size="13" font-weight="700">Choose Payment</text>
+      <text x="1150" y="573" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">bKash · Nagad · Rocket · Card</text>
+
+      <!-- Payment → Confirm -->
+      <line x1="1150" y1="582" x2="1150" y2="630" stroke="#E53935" stroke-width="2" marker-end="url(#arr-red)"/>
+
+      <rect x="1075" y="630" width="150" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="1150" y="658" text-anchor="middle" fill="white" font-size="18">🔒</text>
+      <text x="1150" y="678" text-anchor="middle" fill="white" font-size="13" font-weight="700">OTP / Confirm</text>
+      <text x="1150" y="693" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Authorize payment</text>
+
+      <!-- Confirm → Process Payment -->
+      <line x1="1075" y1="666" x2="1015" y2="666" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- PAYMENT GATEWAY -->
+      <rect x="860" y="630" width="155" height="72" rx="14" fill="#0D0D1A" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="5,3" filter="url(#shadow)"/>
+      <text x="937" y="658" text-anchor="middle" fill="#8090B0" font-size="18">⚡</text>
+      <text x="937" y="678" text-anchor="middle" fill="#8090B0" font-size="13" font-weight="700">Payment Gateway</text>
+      <text x="937" y="693" text-anchor="middle" fill="#5A6080" font-size="10">bKash API · Process txn</text>
+
+      <!-- Gateway success/fail -->
+      <line x1="860" y1="666" x2="795" y2="666" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- DECISION: Payment OK? -->
+      <rect x="640" y="630" width="155" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="717" y="658" text-anchor="middle" fill="white" font-size="18">❓</text>
+      <text x="717" y="678" text-anchor="middle" fill="white" font-size="13" font-weight="700">Payment Success?</text>
+      <text x="717" y="693" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Gateway response</text>
+
+      <!-- YES → Receipt -->
+      <line x1="640" y1="666" x2="575" y2="666" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="596" y="658" fill="#43A047" font-size="10" font-weight="600">YES</text>
+
+      <!-- NO → Retry -->
+      <line x1="717" y1="702" x2="717" y2="750" stroke="#E53935" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="723" y="732" fill="#E53935" font-size="10" font-weight="600">NO</text>
+      <rect x="640" y="750" width="155" height="52" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="717" y="775" text-anchor="middle" fill="white" font-size="13" font-weight="700">Payment Failed</text>
+      <text x="717" y="792" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Retry / Change method</text>
+
+      <!-- RECEIPT -->
+      <rect x="420" y="630" width="155" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="497" y="658" text-anchor="middle" fill="white" font-size="18">🧾</text>
+      <text x="497" y="678" text-anchor="middle" fill="white" font-size="13" font-weight="700">Receipt</text>
+      <text x="497" y="693" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">TXN-TW-20260314-0042</text>
+
+      <!-- Receipt → DB -->
+      <line x1="420" y1="666" x2="350" y2="666" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- DB RECORD -->
+      <rect x="190" y="630" width="160" height="72" rx="14" fill="url(#g-blue)" stroke="rgba(41,121,255,0.25)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="270" y="658" text-anchor="middle" fill="white" font-size="18">🗄️</text>
+      <text x="270" y="678" text-anchor="middle" fill="white" font-size="13" font-weight="700">Save to DB</text>
+      <text x="270" y="693" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">donorId · amount · txnId</text>
+
+      <!-- DB → Impact -->
+      <line x1="190" y1="666" x2="115" y2="666" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- IMPACT UPDATE -->
+      <rect x="30" y="630" width="85" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1"/>
+      <text x="72" y="660" text-anchor="middle" fill="white" font-size="14">🌱</text>
+      <text x="72" y="678" text-anchor="middle" fill="white" font-size="11" font-weight="700">Impact</text>
+      <text x="72" y="692" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="9">Published</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 3: VOLUNTEER FLOW                     -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="850" width="1260" height="44" rx="10" fill="rgba(41,121,255,0.06)" stroke="rgba(41,121,255,0.15)" stroke-width="1"/>
+      <text x="40" y="877" fill="#2979FF" font-size="12" font-weight="700" letter-spacing="2">FLOW 3 · VOLUNTEER FLOW — FROM DISCOVERY TO CHECK-IN</text>
+
+      <!-- VOLUNTEER HUB -->
+      <rect x="50" y="920" width="150" height="72" rx="14" fill="url(#g-blue)" stroke="rgba(41,121,255,0.3)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="125" y="948" text-anchor="middle" fill="white" font-size="18">🤝</text>
+      <text x="125" y="968" text-anchor="middle" fill="white" font-size="13" font-weight="700">Volunteer Hub</text>
+      <text x="125" y="983" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Browse opportunities</text>
+
+      <line x1="200" y1="956" x2="255" y2="956" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- EVENTS -->
+      <rect x="255" y="920" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="330" y="948" text-anchor="middle" fill="#E8ECF4" font-size="18">📅</text>
+      <text x="330" y="968" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Events &amp; Workshops</text>
+      <text x="330" y="983" text-anchor="middle" fill="#6070A0" font-size="10">Upcoming · Past · Filter</text>
+
+      <line x1="405" y1="956" x2="460" y2="956" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- REGISTER -->
+      <rect x="460" y="920" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="535" y="948" text-anchor="middle" fill="#E8ECF4" font-size="18">📝</text>
+      <text x="535" y="968" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Registration Form</text>
+      <text x="535" y="983" text-anchor="middle" fill="#6070A0" font-size="10">Skills · Days · Notes</text>
+
+      <line x1="610" y1="956" x2="665" y2="956" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ADMIN REVIEW -->
+      <rect x="665" y="920" width="150" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="740" y="948" text-anchor="middle" fill="white" font-size="18">🛡️</text>
+      <text x="740" y="968" text-anchor="middle" fill="white" font-size="13" font-weight="700">Admin Reviews</text>
+      <text x="740" y="983" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Verification Queue</text>
+
+      <!-- Admin Decision -->
+      <line x1="815" y1="956" x2="870" y2="956" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- APPROVED? -->
+      <rect x="870" y="920" width="150" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="945" y="948" text-anchor="middle" fill="white" font-size="18">❓</text>
+      <text x="945" y="968" text-anchor="middle" fill="white" font-size="13" font-weight="700">Approved?</text>
+      <text x="945" y="983" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Admin decision</text>
+
+      <!-- YES → confirmed -->
+      <line x1="1020" y1="956" x2="1075" y2="956" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="1040" y="948" fill="#43A047" font-size="10" font-weight="600">YES</text>
+
+      <!-- NO → Rejected -->
+      <line x1="945" y1="992" x2="945" y2="1040" stroke="#E53935" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="951" y="1022" fill="#E53935" font-size="10" font-weight="600">NO</text>
+      <rect x="870" y="1040" width="150" height="52" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="945" y="1065" text-anchor="middle" fill="white" font-size="13" font-weight="700">Rejected</text>
+      <text x="945" y="1082" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Notify volunteer</text>
+
+      <!-- CONFIRMED -->
+      <rect x="1075" y="920" width="150" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="1150" y="948" text-anchor="middle" fill="white" font-size="18">✅</text>
+      <text x="1150" y="968" text-anchor="middle" fill="white" font-size="13" font-weight="700">Confirmed</text>
+      <text x="1150" y="983" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">SMS reminder sent</text>
+
+      <!-- Confirmed → Calendar -->
+      <line x1="1150" y1="992" x2="1150" y2="1040" stroke="#43A047" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+      <!-- CALENDAR ENTRY -->
+      <rect x="1075" y="1040" width="150" height="52" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <text x="1150" y="1068" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">📅 Calendar Entry</text>
+      <text x="1150" y="1082" text-anchor="middle" fill="#6070A0" font-size="10">Auto-added · Reminder push</text>
+
+      <!-- Calendar → QR Check-in -->
+      <line x1="1075" y1="1066" x2="1015" y2="1066" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="855" y="1040" width="160" height="52" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <text x="935" y="1062" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">📷 QR Check-In</text>
+      <text x="935" y="1078" text-anchor="middle" fill="#6070A0" font-size="10">On-site geofence verify</text>
+
+      <!-- QR → Attendance Log -->
+      <line x1="855" y1="1066" x2="795" y2="1066" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="630" y="1040" width="165" height="52" rx="14" fill="url(#g-blue)" stroke="rgba(41,121,255,0.25)" stroke-width="1"/>
+      <text x="712" y="1062" text-anchor="middle" fill="white" font-size="13" font-weight="700">📊 Attendance Log</text>
+      <text x="712" y="1078" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Hours recorded · Impact</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 4: LOGISTICS / IN-KIND               -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="1150" width="1260" height="44" rx="10" fill="rgba(255,109,0,0.06)" stroke="rgba(255,109,0,0.15)" stroke-width="1"/>
+      <text x="40" y="1177" fill="#FF6D00" font-size="12" font-weight="700" letter-spacing="2">FLOW 4 · LOGISTICS / IN-KIND DONATION — PICKUP TO DELIVERY</text>
+
+      <rect x="50" y="1220" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="125" y="1248" text-anchor="middle" fill="#E8ECF4" font-size="18">📋</text>
+      <text x="125" y="1268" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Need Detail</text>
+      <text x="125" y="1283" text-anchor="middle" fill="#6070A0" font-size="10">In-kind items listed</text>
+
+      <line x1="200" y1="1256" x2="255" y2="1256" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="255" y="1220" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="330" y="1248" text-anchor="middle" fill="#E8ECF4" font-size="18">📦</text>
+      <text x="330" y="1268" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Select Items</text>
+      <text x="330" y="1283" text-anchor="middle" fill="#6070A0" font-size="10">Books · Clothes · Food</text>
+
+      <line x1="405" y1="1256" x2="460" y2="1256" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="460" y="1220" width="150" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="535" y="1248" text-anchor="middle" fill="#E8ECF4" font-size="18">🗓️</text>
+      <text x="535" y="1268" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Schedule Pickup</text>
+      <text x="535" y="1283" text-anchor="middle" fill="#6070A0" font-size="10">Date · Address · Contact</text>
+
+      <line x1="610" y1="1256" x2="665" y2="1256" stroke="#FF6D00" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+      <!-- Status 1 -->
+      <rect x="665" y="1220" width="130" height="72" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="730" y="1248" text-anchor="middle" fill="white" font-size="18">📡</text>
+      <text x="730" y="1268" text-anchor="middle" fill="white" font-size="13" font-weight="700">Requested</text>
+      <text x="730" y="1283" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">pickupId generated</text>
+
+      <line x1="795" y1="1256" x2="840" y2="1256" stroke="#FF6D00" stroke-width="2" marker-end="url(#arr-orange)"/>
+
+      <!-- Status 2 -->
+      <rect x="840" y="1220" width="130" height="72" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="905" y="1248" text-anchor="middle" fill="white" font-size="18">🚚</text>
+      <text x="905" y="1268" text-anchor="middle" fill="white" font-size="13" font-weight="700">Picked Up</text>
+      <text x="905" y="1283" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">Logistics partner</text>
+
+      <line x1="970" y1="1256" x2="1015" y2="1256" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <!-- Status 3 -->
+      <rect x="1015" y="1220" width="130" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1"/>
+      <text x="1080" y="1248" text-anchor="middle" fill="white" font-size="18">🏡</text>
+      <text x="1080" y="1268" text-anchor="middle" fill="white" font-size="13" font-weight="700">Delivered</text>
+      <text x="1080" y="1283" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">Orphanage confirms</text>
+
+      <line x1="1145" y1="1256" x2="1190" y2="1256" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <!-- Status 4 -->
+      <rect x="1190" y="1220" width="90" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1"/>
+      <text x="1235" y="1248" text-anchor="middle" fill="white" font-size="18">✅</text>
+      <text x="1235" y="1268" text-anchor="middle" fill="white" font-size="13" font-weight="700">Fulfilled</text>
+      <text x="1235" y="1283" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">Impact logged</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 5: SPONSORSHIP FLOW                   -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="1360" width="1260" height="44" rx="10" fill="rgba(106,27,154,0.07)" stroke="rgba(106,27,154,0.2)" stroke-width="1"/>
+      <text x="40" y="1387" fill="#AB47BC" font-size="12" font-weight="700" letter-spacing="2">FLOW 5 · SPONSORSHIP / MONTHLY PLEDGE — RECURRING GIVING</text>
+
+      <rect x="50" y="1430" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="130" y="1458" text-anchor="middle" fill="#E8ECF4" font-size="18">💜</text>
+      <text x="130" y="1478" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Sponsorship Screen</text>
+      <text x="130" y="1493" text-anchor="middle" fill="#6070A0" font-size="10">Browse tiers</text>
+
+      <line x1="210" y1="1466" x2="265" y2="1466" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="265" y="1430" width="180" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="355" y="1458" text-anchor="middle" fill="white" font-size="18">🌱</text>
+      <text x="355" y="1478" text-anchor="middle" fill="white" font-size="13" font-weight="700">Select Tier</text>
+      <text x="355" y="1493" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Seed · Wing · Guardian · Champion</text>
+
+      <line x1="445" y1="1466" x2="500" y2="1466" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="500" y="1430" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="580" y="1458" text-anchor="middle" fill="#E8ECF4" font-size="18">🏡</text>
+      <text x="580" y="1478" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Choose Orphanage</text>
+      <text x="580" y="1493" text-anchor="middle" fill="#6070A0" font-size="10">Shonar Alo · Udayan · Nilachal</text>
+
+      <line x1="660" y1="1466" x2="715" y2="1466" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="715" y="1430" width="160" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="795" y="1458" text-anchor="middle" fill="#E8ECF4" font-size="18">💳</text>
+      <text x="795" y="1478" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Setup Auto-Debit</text>
+      <text x="795" y="1493" text-anchor="middle" fill="#6070A0" font-size="10">bKash · Nagad · Rocket</text>
+
+      <line x1="875" y1="1466" x2="930" y2="1466" stroke="#AB47BC" stroke-width="2" marker-end="url(#arr)"/>
+
+      <rect x="930" y="1430" width="160" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="1010" y="1458" text-anchor="middle" fill="white" font-size="18">🔄</text>
+      <text x="1010" y="1478" text-anchor="middle" fill="white" font-size="13" font-weight="700">Monthly Auto-Charge</text>
+      <text x="1010" y="1493" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Recurring · 12-month milestone</text>
+
+      <line x1="1090" y1="1466" x2="1145" y2="1466" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+
+      <rect x="1145" y="1430" width="135" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1"/>
+      <text x="1212" y="1458" text-anchor="middle" fill="white" font-size="18">🏆</text>
+      <text x="1212" y="1478" text-anchor="middle" fill="white" font-size="13" font-weight="700">Milestone Badge</text>
+      <text x="1212" y="1493" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">Guardian · Champion etc.</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 6: ADMIN VERIFICATION                 -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="1570" width="1260" height="44" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <text x="40" y="1597" fill="#8090B0" font-size="12" font-weight="700" letter-spacing="2">FLOW 6 · ADMIN VERIFICATION QUEUE — HIDDEN ADMIN PANEL</text>
+
+      <rect x="50" y="1640" width="155" height="72" rx="14" fill="#0D0D1A" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="127" y="1668" text-anchor="middle" fill="#8090B0" font-size="18">🏢</text>
+      <text x="127" y="1688" text-anchor="middle" fill="#8090B0" font-size="13" font-weight="700">Orphanage / User</text>
+      <text x="127" y="1703" text-anchor="middle" fill="#5A6080" font-size="10">Submits registration + docs</text>
+
+      <line x1="205" y1="1676" x2="260" y2="1676" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="260" y="1640" width="155" height="72" rx="14" fill="url(#g-blue)" stroke="rgba(41,121,255,0.25)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="337" y="1668" text-anchor="middle" fill="white" font-size="18">📥</text>
+      <text x="337" y="1688" text-anchor="middle" fill="white" font-size="13" font-weight="700">Queue Entry</text>
+      <text x="337" y="1703" text-anchor="middle" fill="rgba(255,255,255,0.65)" font-size="10">Pending · Review needed</text>
+
+      <line x1="415" y1="1676" x2="470" y2="1676" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="470" y="1640" width="155" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="547" y="1668" text-anchor="middle" fill="#E8ECF4" font-size="18">📄</text>
+      <text x="547" y="1688" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Admin Reviews Docs</text>
+      <text x="547" y="1703" text-anchor="middle" fill="#6070A0" font-size="10">NID · NGO cert · Photos</text>
+
+      <line x1="625" y1="1676" x2="680" y2="1676" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="680" y="1640" width="155" height="72" rx="14" fill="url(#g-purple)" stroke="rgba(171,71,188,0.35)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="757" y="1668" text-anchor="middle" fill="white" font-size="18">🔍</text>
+      <text x="757" y="1688" text-anchor="middle" fill="white" font-size="13" font-weight="700">Decision</text>
+      <text x="757" y="1703" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Approve / Reject / Request</text>
+
+      <!-- Approve branch -->
+      <line x1="835" y1="1676" x2="890" y2="1676" stroke="#43A047" stroke-width="2" marker-end="url(#arr-green)"/>
+      <text x="851" y="1668" fill="#43A047" font-size="10" font-weight="600">APPROVE</text>
+
+      <rect x="890" y="1640" width="155" height="72" rx="14" fill="url(#g-green)" stroke="rgba(46,125,50,0.3)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="967" y="1668" text-anchor="middle" fill="white" font-size="18">✅</text>
+      <text x="967" y="1688" text-anchor="middle" fill="white" font-size="13" font-weight="700">Verified Badge</text>
+      <text x="967" y="1703" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="10">Toggle active · Notify</text>
+
+      <!-- Reject branch -->
+      <line x1="757" y1="1712" x2="757" y2="1760" stroke="#E53935" stroke-width="1.5" marker-end="url(#arr-red)"/>
+      <text x="763" y="1742" fill="#E53935" font-size="10" font-weight="600">REJECT</text>
+
+      <rect x="680" y="1760" width="155" height="52" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="757" y="1787" text-anchor="middle" fill="white" font-size="13" font-weight="700">Rejection Notice</text>
+      <text x="757" y="1803" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Reason sent to applicant</text>
+
+      <!-- Request More Info -->
+      <line x1="967" y1="1712" x2="967" y2="1760" stroke="#FF6D00" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-orange)"/>
+      <text x="973" y="1742" fill="#FF6D00" font-size="10" font-weight="600">MORE INFO</text>
+
+      <rect x="890" y="1760" width="155" height="52" rx="14" fill="url(#g-orange)" stroke="rgba(255,109,0,0.3)" stroke-width="1"/>
+      <text x="967" y="1787" text-anchor="middle" fill="white" font-size="13" font-weight="700">Request Documents</text>
+      <text x="967" y="1803" text-anchor="middle" fill="rgba(255,255,255,0.6)" font-size="10">Loop back to submission</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  FLOW 7: MESSAGING + NOTIFICATIONS          -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="1880" width="1260" height="44" rx="10" fill="rgba(41,121,255,0.04)" stroke="rgba(41,121,255,0.1)" stroke-width="1"/>
+      <text x="40" y="1907" fill="#448AFF" font-size="12" font-weight="700" letter-spacing="2">FLOW 7 · MESSAGING &amp; NOTIFICATION SYSTEM</text>
+
+      <!-- Notification triggers -->
+      <rect x="50" y="1950" width="160" height="160" rx="14" fill="#0D0D1A" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="130" y="1975" text-anchor="middle" fill="#8090B0" font-size="11" font-weight="700" letter-spacing="1">TRIGGER EVENTS</text>
+      <text x="70" y="1998" fill="#6070A0" font-size="11">• Donation confirmed</text>
+      <text x="70" y="2016" fill="#6070A0" font-size="11">• Volunteer approved</text>
+      <text x="70" y="2034" fill="#6070A0" font-size="11">• Shift reminder (24h)</text>
+      <text x="70" y="2052" fill="#6070A0" font-size="11">• Need fulfilled</text>
+      <text x="70" y="2070" fill="#6070A0" font-size="11">• Monthly pledge charged</text>
+      <text x="70" y="2088" fill="#6070A0" font-size="11">• Admin decision</text>
+
+      <line x1="210" y1="2030" x2="265" y2="2030" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="265" y="1950" width="155" height="72" rx="14" fill="#0D0D1A" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="342" y="1978" text-anchor="middle" fill="#8090B0" font-size="18">🔔</text>
+      <text x="342" y="1998" text-anchor="middle" fill="#8090B0" font-size="13" font-weight="700">Push Notification</text>
+      <text x="342" y="2013" text-anchor="middle" fill="#5A6080" font-size="10">Firebase Cloud Messaging</text>
+
+      <rect x="265" y="2060" width="155" height="60" rx="14" fill="#0D0D1A" stroke="rgba(255,255,255,0.1)" stroke-width="1" stroke-dasharray="5,3"/>
+      <text x="342" y="2084" text-anchor="middle" fill="#8090B0" font-size="18">💬</text>
+      <text x="342" y="2104" text-anchor="middle" fill="#8090B0" font-size="13" font-weight="700">In-App Message</text>
+
+      <line x1="420" y1="1986" x2="475" y2="1986" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="420" y1="2090" x2="475" y2="2090" stroke="#3A3A5A" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="475" y="1950" width="155" height="72" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="552" y="1978" text-anchor="middle" fill="#E8ECF4" font-size="18">💬</text>
+      <text x="552" y="1998" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Messages Screen</text>
+      <text x="552" y="2013" text-anchor="middle" fill="#6070A0" font-size="10">Thread list · Badges</text>
+
+      <rect x="475" y="2060" width="155" height="60" rx="14" fill="#1C1C2E" stroke="rgba(255,255,255,0.08)" stroke-width="1" filter="url(#shadow)"/>
+      <text x="552" y="2088" text-anchor="middle" fill="#E8ECF4" font-size="13" font-weight="700">Chat Screen</text>
+      <text x="552" y="2104" text-anchor="middle" fill="#6070A0" font-size="10">Bubbles · Photos · Typing</text>
+
+      <!-- ═══════════════════════════════════════════ -->
+      <!--  SCREEN ARCHITECTURE MAP                   -->
+      <!-- ═══════════════════════════════════════════ -->
+
+      <rect x="20" y="2200" width="1260" height="44" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <text x="40" y="2227" fill="#6070A0" font-size="12" font-weight="700" letter-spacing="2">SCREEN ARCHITECTURE — 27 SCREENS ACROSS 5 NAVIGATION TABS</text>
+
+      <!-- Tab 1: Home -->
+      <rect x="20" y="2270" width="230" height="280" rx="16" fill="rgba(198,40,40,0.05)" stroke="rgba(198,40,40,0.15)" stroke-width="1"/>
+      <text x="135" y="2295" text-anchor="middle" fill="#E53935" font-size="12" font-weight="700" letter-spacing="1">🏠 HOME</text>
+      <text x="50" y="2320" fill="#8090B0" font-size="11">① Splash Screen</text>
+      <text x="50" y="2340" fill="#8090B0" font-size="11">② Onboarding (×3)</text>
+      <text x="50" y="2360" fill="#8090B0" font-size="11">③ Login</text>
+      <text x="50" y="2380" fill="#8090B0" font-size="11">④ Sign Up</text>
+      <text x="50" y="2400" fill="#8090B0" font-size="11">⑤ OTP Verify</text>
+      <text x="50" y="2420" fill="#8090B0" font-size="11">⑥ Home Feed</text>
+      <text x="50" y="2440" fill="#8090B0" font-size="11">⑦ Impact Report</text>
+      <text x="50" y="2460" fill="#8090B0" font-size="11">⑧ Messages / Chat</text>
+      <text x="50" y="2480" fill="#8090B0" font-size="11">⑨ Leaderboard</text>
+      <text x="50" y="2500" fill="#8090B0" font-size="11">⑩ Settings</text>
+
+      <!-- Tab 2: Discover -->
+      <rect x="268" y="2270" width="230" height="200" rx="16" fill="rgba(41,121,255,0.05)" stroke="rgba(41,121,255,0.15)" stroke-width="1"/>
+      <text x="383" y="2295" text-anchor="middle" fill="#448AFF" font-size="12" font-weight="700" letter-spacing="1">🔍 DISCOVER</text>
+      <text x="298" y="2320" fill="#8090B0" font-size="11">① Discover / Search</text>
+      <text x="298" y="2340" fill="#8090B0" font-size="11">② Orphanage Profile</text>
+      <text x="298" y="2360" fill="#8090B0" font-size="11">③ Need Detail</text>
+      <text x="298" y="2380" fill="#8090B0" font-size="11">④ Logistics Pickup</text>
+
+      <!-- Tab 3: Donate -->
+      <rect x="516" y="2270" width="230" height="200" rx="16" fill="rgba(198,40,40,0.06)" stroke="rgba(198,40,40,0.2)" stroke-width="1"/>
+      <text x="631" y="2295" text-anchor="middle" fill="#E53935" font-size="12" font-weight="700" letter-spacing="1">💝 DONATE</text>
+      <text x="546" y="2320" fill="#8090B0" font-size="11">① Select Amount</text>
+      <text x="546" y="2340" fill="#8090B0" font-size="11">② Choose Payment</text>
+      <text x="546" y="2360" fill="#8090B0" font-size="11">③ Receipt</text>
+      <text x="546" y="2380" fill="#8090B0" font-size="11">④ Sponsorship / Pledge</text>
+
+      <!-- Tab 4: Volunteer -->
+      <rect x="764" y="2270" width="230" height="200" rx="16" fill="rgba(46,125,50,0.05)" stroke="rgba(46,125,50,0.15)" stroke-width="1"/>
+      <text x="879" y="2295" text-anchor="middle" fill="#43A047" font-size="12" font-weight="700" letter-spacing="1">🤝 VOLUNTEER</text>
+      <text x="794" y="2320" fill="#8090B0" font-size="11">① Volunteer Hub</text>
+      <text x="794" y="2340" fill="#8090B0" font-size="11">② Events &amp; Workshops</text>
+      <text x="794" y="2360" fill="#8090B0" font-size="11">③ Registration Form</text>
+      <text x="794" y="2380" fill="#8090B0" font-size="11">④ Confirmation</text>
+
+      <!-- Tab 5: Profile -->
+      <rect x="1012" y="2270" width="268" height="200" rx="16" fill="rgba(171,71,188,0.05)" stroke="rgba(171,71,188,0.15)" stroke-width="1"/>
+      <text x="1146" y="2295" text-anchor="middle" fill="#AB47BC" font-size="12" font-weight="700" letter-spacing="1">👤 PROFILE</text>
+      <text x="1042" y="2320" fill="#8090B0" font-size="11">① Profile Screen</text>
+      <text x="1042" y="2340" fill="#8090B0" font-size="11">② Donation History</text>
+      <text x="1042" y="2360" fill="#8090B0" font-size="11">③ Settings</text>
+      <text x="1042" y="2380" fill="#8090B0" font-size="11">④ Admin Queue (hidden)</text>
+
+      <!-- TOTAL count -->
+      <rect x="20" y="2590" width="1260" height="52" rx="10" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)"/>
+      <text x="640" y="2622" text-anchor="middle" fill="#5A6080" font-size="12" font-weight="600">
+        Total: 27 Screens · 5 Flows · 3 Orphanages · 16 Demo Users · 5 Navigation Tabs · FIGMA_PAYLOAD ✓
+      </text>
+
+      <!-- FOOTER -->
+      <rect x="20" y="2660" width="1260" height="80" rx="10" fill="rgba(198,40,40,0.04)" stroke="rgba(198,40,40,0.1)"/>
+      <text x="40" y="2690" fill="#E53935" font-size="13" font-weight="700">TinyWings — A Nest of Care Until They Can Fly</text>
+      <text x="40" y="2710" fill="#5A6080" font-size="11">Project Owner: Md. Golam Sharoar Saymum · ID: 0242220005101780 · Section 63_L2 · Dept. of Computer Science &amp; Engineering</text>
+      <text x="40" y="2728" fill="#5A6080" font-size="11">Daffodil International University · storm.mgss@gmail.com · TinyWings v2 Final Edition</text>
+      <text x="1280" y="2690" text-anchor="end" fill="#3A3A5A" font-size="11">Flowchart v2.0</text>
+      <text x="1280" y="2708" text-anchor="end" fill="#3A3A5A" font-size="11">March 2026</text>
+      <text x="1280" y="2726" text-anchor="end" fill="#3A3A5A" font-size="11">DIU · CSE</text>
+
+    </svg>
+  </div>
+
+</div>
+
+<button class="print-btn no-print" onclick="window.print()">
+  🖨️ Export / Print PDF
+</button>
+
+</body>
+</html>
